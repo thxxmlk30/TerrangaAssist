@@ -30,6 +30,7 @@ Le mot de passe est saisi sans affichage et n’est jamais journalisé. Les insc
 ## Modules livrés
 
 - Inscription, connexion, JWT d’accès, cookie HttpOnly de renouvellement rotatif et déconnexion.
+- Verrouillage temporaire après cinq échecs de connexion dans une fenêtre de quinze minutes.
 - Profil citoyen et gestion administrative des rôles avec protection du dernier administrateur.
 - Démarches administratives publiables avec source et date de vérification obligatoires.
 - Demandes d’assistance, attribution, historique et transitions de statut.

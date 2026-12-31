@@ -17,6 +17,7 @@ from app.db import get_db
 from app.models import (
     Appointment,
     AppointmentEvent,
+    LoginAttempt,
     Procedure,
     Quote,
     RefreshSession,
@@ -197,13 +198,43 @@ def register(data: RegisterInput, db: Db):
 
 @router.post("/auth/login", tags=["authentification"])
 def login(data: LoginInput, response: Response, db: Db):
+    now = datetime.now(UTC)
+    subject_hash = hashlib.sha256(data.phone.strip().casefold().encode()).hexdigest()
+    attempt = db.scalar(
+        select(LoginAttempt).where(LoginAttempt.subject_hash == subject_hash).with_for_update()
+    )
+    if attempt is not None and attempt.locked_until is not None:
+        locked_until = attempt.locked_until
+        if locked_until.tzinfo is None:
+            locked_until = locked_until.replace(tzinfo=UTC)
+        if locked_until > now:
+            raise HTTPException(status_code=429, detail="Trop de tentatives. Réessayez plus tard.")
+
     user = db.scalar(select(User).where(User.phone == data.phone))
     if (
         user is None
         or not user.is_active
         or not password_hash.verify(data.password, user.password_hash)
     ):
+        if attempt is None:
+            attempt = LoginAttempt(
+                subject_hash=subject_hash, failed_attempts=0, window_started_at=now
+            )
+            db.add(attempt)
+        window_started_at = attempt.window_started_at
+        if window_started_at.tzinfo is None:
+            window_started_at = window_started_at.replace(tzinfo=UTC)
+        if now - window_started_at > timedelta(minutes=15):
+            attempt.failed_attempts = 0
+            attempt.window_started_at = now
+            attempt.locked_until = None
+        attempt.failed_attempts += 1
+        if attempt.failed_attempts >= 5:
+            attempt.locked_until = now + timedelta(minutes=15)
+        db.commit()
         raise HTTPException(status_code=401, detail="Identifiants incorrects")
+    if attempt is not None:
+        db.delete(attempt)
     refresh = secrets.token_urlsafe(48)
     db.add(
         RefreshSession(

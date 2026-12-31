@@ -1,6 +1,6 @@
 # Base de données
 
-Tables : `users` (comptes et rôles), `refresh_sessions` (empreintes SHA-256 et révocation), `procedures` (contenu administratif rédigé/vérifié par l’équipe), `support_requests` (demandes et attribution), `request_events` (historique), `quotes` (montant entier XOF et décision), `appointments` (créneaux), `appointment_events` (historique des rendez-vous), `voice_guides` (métadonnées audio).
+Tables : `users` (comptes et rôles), `refresh_sessions` (empreintes SHA-256 et révocation), `login_attempts` (compteurs de limitation), `procedures` (contenu administratif rédigé/vérifié par l’équipe), `support_requests` (demandes et attribution), `request_events` (historique), `quotes` (montant entier XOF et décision), `appointments` (créneaux), `appointment_events` (historique des rendez-vous), `voice_guides` (métadonnées audio).
 
 ```mermaid
 erDiagram

@@ -23,4 +23,4 @@ Swagger/OpenAPI : `/docs`; OpenAPI JSON : `/openapi.json`. Toutes les routes mé
 | GET | `/appointments/{id}/events` | participants/admin | Lire l’historique des changements |
 | GET/POST/PUT | `/voice-guides` | public/admin | Lire les guides actifs ou les administrer |
 
-Les erreurs suivent les codes HTTP usuels : `401` authentification, `403` permissions, `404` ressource masquée ou absente, `409` conflit métier, `422` validation.
+Les erreurs suivent les codes HTTP usuels : `401` authentification, `403` permissions, `404` ressource masquée ou absente, `409` conflit métier, `422` validation, `429` limitation des tentatives.
