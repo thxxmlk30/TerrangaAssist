@@ -1,0 +1,49 @@
+name: CI backend
+on:
+  push:
+    branches: [main, 'chore/**', 'feat/**', 'test/**', 'ci/**', 'build/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: teranga_assist_test
+          MYSQL_USER: teranga_app
+          MYSQL_PASSWORD: test-only-password
+          MYSQL_ROOT_PASSWORD: test-only-root-password
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uteranga_app -ptest-only-password"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      APP_ENV: test
+      DATABASE_URL: mysql+pymysql://teranga_app:test-only-password@127.0.0.1:3306/teranga_assist_test?charset=utf8mb4
+      JWT_SECRET_KEY: test-secret-key-which-is-longer-than-32-chars
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked --extra dev
+        working-directory: backend
+      - run: uv run ruff check app tests
+        working-directory: backend
+      - run: uv run ruff format --check app tests
+        working-directory: backend
+      - run: uv run alembic upgrade head
+        working-directory: backend
+      - run: uv run pytest --cov=app --cov-report=term-missing
+        working-directory: backend
+      - run: uv run pip-audit
+        working-directory: backend
+      - run: docker build -t teranga-assist-api:ci .
+        working-directory: backend
