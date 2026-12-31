@@ -526,6 +526,15 @@ def create_quote(
         )
     if data.valid_until.tzinfo is None or data.valid_until <= datetime.now(UTC):
         raise HTTPException(status_code=422, detail="La validité du devis doit être future")
+    if item.status not in {RequestStatus.diagnosed, RequestStatus.quoted}:
+        raise HTTPException(
+            status_code=409, detail="Le diagnostic doit être terminé avant le devis"
+        )
+    pending = db.scalar(
+        select(Quote.id).where(Quote.request_id == request_id, Quote.decision == "pending")
+    )
+    if pending is not None:
+        raise HTTPException(status_code=409, detail="Un devis est déjà en attente de décision")
     quote = Quote(request_id=request_id, **data.model_dump())
     item.status = RequestStatus.quoted
     db.add(quote)
@@ -547,12 +556,28 @@ def decide_quote(
     user: Annotated[User, Depends(require_roles(Role.citizen))],
 ):
     quote = db.get(Quote, quote_id)
-    if quote is None or authorized_request(db, quote.request_id, user).citizen_id != user.id:
+    if quote is None:
+        raise HTTPException(status_code=404, detail="Devis introuvable")
+    item = authorized_request(db, quote.request_id, user)
+    if item.citizen_id != user.id:
         raise HTTPException(status_code=404, detail="Devis introuvable")
     if decision not in {"accepted", "rejected"} or quote.decision != "pending":
         raise HTTPException(status_code=409, detail="Décision invalide ou déjà enregistrée")
+    valid_until = quote.valid_until
+    if valid_until.tzinfo is None:
+        valid_until = valid_until.replace(tzinfo=UTC)
+    if valid_until <= datetime.now(UTC):
+        raise HTTPException(status_code=409, detail="La validité du devis est dépassée")
     quote.decision = decision
     quote.decided_at = datetime.now(UTC)
+    db.add(
+        RequestEvent(
+            request_id=item.id,
+            actor_id=user.id,
+            status=item.status.value,
+            note=f"Devis {decision}",
+        )
+    )
     db.commit()
     return quote
 
@@ -565,6 +590,8 @@ def propose_appointment(
     user: Annotated[User, Depends(require_roles(Role.citizen))],
 ):
     item = authorized_request(db, request_id, user)
+    if item.status in {RequestStatus.resolved, RequestStatus.closed}:
+        raise HTTPException(status_code=409, detail="La demande est terminée")
     starts, ends = data.starts_at, data.ends_at
     now = datetime.now(UTC)
     if starts.tzinfo is None or ends.tzinfo is None or starts <= now or ends <= starts:
@@ -605,6 +632,8 @@ def confirm_appointment(appointment_id: int, db: Db, user: Annotated[User, Depen
         raise HTTPException(status_code=403, detail="Permission insuffisante")
     if appointment.status != "proposed":
         raise HTTPException(status_code=409, detail="Le rendez-vous n’est plus en attente")
+    if appointment.technician_id is None:
+        raise HTTPException(status_code=409, detail="Attribuez un technicien avant confirmation")
     if appointment.technician_id is not None:
         conflict = db.scalar(
             select(Appointment.id)
