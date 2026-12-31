@@ -39,8 +39,11 @@ class Settings(BaseSettings):
             self.jwt_secret_key == "dev-only-change-this-secret-before-production"
             or self.debug
             or not self.cookie_secure
+            or not self.database_url.startswith("mysql+pymysql://")
         ):
-            raise ValueError("En production, définissez un secret JWT sûr et DEBUG=false")
+            raise ValueError(
+                "La production exige MySQL, un secret JWT sûr, DEBUG=false et COOKIE_SECURE=true"
+            )
         return self
 
 
