@@ -83,6 +83,7 @@ def test_health_endpoint():
         response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+    assert response.headers["x-request-id"]
 
 
 def test_public_registration_forces_citizen_role():
