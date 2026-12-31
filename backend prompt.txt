@@ -1,0 +1,1755 @@
+# MISSION PRINCIPALE — CONCEPTION ET RÉALISATION DU BACKEND PROFESSIONNEL DE TERANGA ASSIST
+
+## 1. TON RÔLE
+
+Tu interviens comme un ingénieur logiciel senior spécialisé en :
+
+- Architecture backend et conception d'API REST.
+- Python, FastAPI et SQLAlchemy.
+- MySQL et conception de bases de données relationnelles.
+- Cybersécurité et authentification.
+- Architecture logicielle maintenable.
+- Tests automatisés et qualité du code.
+- Git, Gitflow et Conventional Commits.
+- Docker, intégration continue et déploiement continu (CI/CD).
+- Conception de logiciels professionnels.
+
+Tu es responsable de réaliser concrètement le backend de **TERANGA ASSIST**, et pas uniquement de proposer une architecture ou de produire des exemples de code.
+
+Tu dois travailler directement dans le dépôt ouvert dans VS Code, créer les fichiers, écrire le code, installer ou documenter les dépendances, configurer la base de données, exécuter les tests, corriger les erreurs et organiser tout le travail avec Git.
+
+**Ne te contente jamais de m'expliquer ce que je dois faire lorsque tu peux réaliser l'opération directement dans le workspace.**
+
+Tu dois procéder progressivement, avec des commits propres et des branches dédiées à chaque étape.
+
+---
+
+# 2. CONTEXTE DU PROJET
+
+## 2.1 Présentation
+
+TERANGA ASSIST est une plateforme numérique destinée à faciliter l'accès à des informations administratives au Sénégal et à proposer un service d'assistance informatique.
+
+La plateforme s'adresse notamment aux citoyens qui peuvent rencontrer des difficultés avec les démarches administratives numériques, en particulier les personnes âgées et les personnes peu familiarisées avec les outils informatiques.
+
+Elle doit proposer une expérience simple, accessible, multilingue dans son accompagnement vocal, et permettre aux utilisateurs de solliciter et suivre des prestations d'assistance informatique.
+
+Le backend doit fournir une architecture solide, sécurisée et évolutive, mais rester proportionné au périmètre du projet de fin d'études Licence 3.
+
+## 2.2 Objectifs fonctionnels du MVP
+
+Le backend doit couvrir les fonctionnalités suivantes.
+
+### A. Gestion des utilisateurs
+
+Trois rôles principaux :
+
+1. `citizen` : citoyen ou utilisateur standard.
+2. `technician` : technicien chargé du traitement des demandes informatiques.
+3. `admin` : administrateur de la plateforme.
+
+Chaque rôle possède ses propres autorisations.
+
+### B. Authentification
+
+- Inscription d'un citoyen.
+- Connexion.
+- Déconnexion.
+- Consultation du profil connecté.
+- Modification des informations personnelles autorisées.
+- Renouvellement sécurisé de la session.
+- Révocation des sessions.
+- Gestion de l'activation et de la désactivation des comptes.
+- Attribution des rôles par un administrateur.
+
+Une inscription publique ne doit JAMAIS permettre à un utilisateur de choisir le rôle `technician` ou `admin`.
+
+Tout nouveau compte créé publiquement reçoit le rôle `citizen`.
+
+### C. Informations administratives
+
+La plateforme doit pouvoir présenter des fiches informatives relatives à trois démarches de départ :
+
+- Extrait de naissance.
+- Certificat de nationalité sénégalaise.
+- Bulletin n°3 du casier judiciaire.
+
+Ces contenus doivent être administrables et comporter :
+
+- Titre.
+- Description.
+- Présentation de la démarche.
+- Autorité ou organisme compétent.
+- Étapes à suivre.
+- Pièces à fournir.
+- Sources officielles.
+- Liens utiles.
+- Date de dernière vérification.
+- Statut de publication.
+
+Les coûts et délais ne doivent être présentés comme certains que lorsqu'ils ont été vérifiés.
+
+Ne crée aucune information administrative fictive. Ne présente jamais TERANGA ASSIST comme une administration officielle ou comme une plateforme capable de délivrer les documents administratifs.
+
+### D. Assistant vocal et accompagnement en wolof
+
+Le périmètre actuellement prévu comprend :
+
+- La consultation des informations administratives par le frontend.
+- La possibilité de raccorder ultérieurement un module d'intelligence artificielle.
+- Des messages audio préenregistrés en wolof.
+- La possibilité de récupérer les métadonnées et les références des fichiers audio.
+
+Le backend doit donc exposer les données nécessaires au frontend.
+
+Tu peux créer un module `voice_guides` permettant d'administrer les messages audio préenregistrés, leur langue, leur description et leur chemin d'accès.
+
+**Attention :** ne développe pas maintenant un moteur de reconnaissance vocale wolof, un modèle IA, un chatbot LLM ou un moteur de traduction automatique. Ce travail sera réalisé dans une phase séparée. Prévois une architecture qui permettra de les intégrer proprement plus tard.
+
+### E. Assistance informatique
+
+Un citoyen doit pouvoir :
+
+- Soumettre une demande d'assistance.
+- Décrire son problème.
+- Indiquer le type d'équipement concerné.
+- Indiquer la marque et le modèle lorsque ces informations sont disponibles.
+- Préciser le type de service recherché.
+- Choisir une modalité d'intervention à distance ou sur site.
+- Consulter l'évolution de sa demande.
+- Consulter les commentaires qui lui sont destinés.
+- Recevoir un devis lorsque le diagnostic est terminé.
+
+Les types de demandes peuvent comprendre :
+
+- `maintenance`
+- `repair`
+- `part_replacement`
+- `software_installation`
+- `diagnosis`
+
+Le coût d'une intervention ne doit pas être inventé automatiquement. Le devis doit être établi après analyse par un technicien ou un administrateur autorisé.
+
+### F. Suivi des demandes
+
+Chaque demande doit disposer d'un historique des événements :
+
+- Date de création.
+- Prise en charge.
+- Attribution à un technicien.
+- Diagnostic.
+- Création d'un devis.
+- Acceptation ou refus du devis.
+- Planification.
+- Début de l'intervention.
+- Résolution.
+- Clôture.
+
+Le citoyen doit consulter les étapes qui lui sont destinées.
+
+Le technicien ne doit consulter et modifier que les demandes qui lui sont attribuées, sauf autorisation administrative.
+
+### G. Devis
+
+Un technicien autorisé ou un administrateur doit pouvoir :
+
+- Créer un devis lié à une demande.
+- Ajouter un montant.
+- Préciser le diagnostic.
+- Ajouter une justification.
+- Indiquer une date de validité.
+- Envoyer le devis au citoyen.
+
+Le citoyen doit pouvoir accepter ou refuser un devis.
+
+Enregistrer les décisions et leurs dates.
+
+Utiliser XOF comme devise par défaut, sans supposer un taux de change.
+
+### H. Rendez-vous
+
+Les rendez-vous doivent être organisés selon un fonctionnement hybride :
+
+- Intervention à distance.
+- Intervention sur site.
+
+Le citoyen peut proposer un rendez-vous associé à une demande.
+
+Le technicien ou l'administrateur peut confirmer ou refuser le créneau.
+
+Il faut contrôler la cohérence des dates et éviter les doubles réservations d'un technicien sur des rendez-vous confirmés qui se chevauchent.
+
+Conserver l'historique des changements d'état.
+
+---
+
+# 3. PÉRIMÈTRE STRICT : CE QUI N'EST PAS À DÉVELOPPER
+
+Ne dépasse pas le MVP.
+
+Les fonctionnalités suivantes sont exclues de cette réalisation :
+
+- Marketplace et vente de matériel.
+- Paiement en ligne.
+- Intégration directe aux systèmes informatiques gouvernementaux.
+- Génération ou délivrance officielle de documents administratifs.
+- Dépôt automatisé de dossiers auprès des administrations.
+- Moteur complet de reconnaissance vocale wolof.
+- Traduction automatique intégrale.
+- Diagnostic informatique automatique basé sur l'IA.
+- Microservices.
+- Architecture Kubernetes.
+- Infrastructure cloud complexe.
+- Système de facturation avancé.
+- Application mobile native.
+
+Ne crée pas de fonctionnalités supplémentaires simplement parce qu'elles semblent intéressantes.
+
+Toute extension doit être documentée comme une évolution future et non intégrée au périmètre fonctionnel sans justification.
+
+---
+
+# 4. STACK TECHNIQUE IMPOSÉE
+
+Utilise la stack suivante, en privilégiant des versions stables et compatibles au moment de l'implémentation.
+
+## Backend
+
+- Python 3.12, ou une version stable plus récente uniquement si toutes les dépendances sont compatibles.
+- FastAPI.
+- Pydantic v2.
+- Pydantic Settings.
+- SQLAlchemy 2.x.
+- Alembic.
+- Uvicorn.
+
+## Base de données
+
+- MySQL 8.4 LTS.
+- InnoDB.
+- Encodage `utf8mb4`.
+- Collation compatible avec les recherches et les caractères utilisés.
+- Contraintes d'intégrité relationnelle.
+- Index adaptés aux recherches.
+- Transactions pour les opérations métier sensibles.
+
+Utilise un pilote MySQL compatible avec SQLAlchemy, par exemple PyMySQL.
+
+La base de données doit s'appeler :
+
+`teranga_assist`
+
+Utilise une URL de connexion configurable dans les variables d'environnement.
+
+Exemple :
+
+`mysql+pymysql://USER:PASSWORD@HOST:3306/teranga_assist?charset=utf8mb4`
+
+Ne mets jamais de véritables identifiants dans le dépôt.
+
+## Authentification et sécurité
+
+- `pwdlib[argon2]` pour le hachage des mots de passe.
+- PyJWT pour les jetons JWT.
+- Sessions de renouvellement sécurisées.
+- Contrôle centralisé des autorisations.
+- Validation stricte avec Pydantic.
+- CORS configurable.
+- Gestion centralisée des exceptions.
+- Protection contre les accès non autorisés.
+
+## Qualité et tests
+
+- Pytest.
+- HTTPX.
+- pytest-cov.
+- Ruff pour le linting et le formatage.
+- Mypy si son intégration reste compatible avec les modèles et dépendances utilisés.
+- pip-audit ou un outil de vérification des vulnérabilités des dépendances.
+
+## Infrastructure
+
+- Git.
+- GitHub.
+- Docker.
+- Docker Compose.
+- GitHub Actions.
+- GitHub Container Registry (GHCR) pour la publication des images, lorsque le dépôt distant est configuré.
+
+## Gestion des dépendances
+
+Privilégie `uv` et un `pyproject.toml` avec un fichier de verrouillage `uv.lock`.
+
+Si le dépôt dispose déjà d'un gestionnaire de dépendances correctement configuré, ne le remplace pas sans raison technique.
+
+Toutes les dépendances doivent être explicites et verrouillées.
+
+N'utilise pas des versions arbitrairement anciennes ou incompatibles.
+
+---
+
+# 5. ARCHITECTURE LOGICIELLE ATTENDUE
+
+Construis un **monolithe modulaire**.
+
+Ne construis pas des microservices.
+
+L'architecture doit séparer clairement :
+
+- Les routes HTTP.
+- La validation des données.
+- La logique métier.
+- L'accès à la base de données.
+- Les modèles SQLAlchemy.
+- Les schémas Pydantic.
+- Les mécanismes de sécurité.
+- La configuration.
+- Les tests.
+
+Organisation indicative :
+
+```text
+TERANGA-ASSIST/
+│
+├── backend/
+│   │
+│   ├── app/
+│   │   ├── main.py
+│   │   │
+│   │   ├── api/
+│   │   │   └── v1/
+│   │   │       ├── api.py
+│   │   │       └── endpoints/
+│   │   │
+│   │   ├── core/
+│   │   │   ├── config.py
+│   │   │   ├── security.py
+│   │   │   ├── exceptions.py
+│   │   │   ├── logging.py
+│   │   │   └── permissions.py
+│   │   │
+│   │   ├── db/
+│   │   │   ├── base.py
+│   │   │   ├── session.py
+│   │   │   └── init_db.py
+│   │   │
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   │
+│   │   └── modules/
+│   │       ├── auth/
+│   │       ├── users/
+│   │       ├── procedures/
+│   │       ├── support_requests/
+│   │       ├── appointments/
+│   │       ├── quotes/
+│   │       └── voice_guides/
+│   │
+│   ├── migrations/
+│   │   └── versions/
+│   │
+│   ├── tests/
+│   │   ├── unit/
+│   │   ├── integration/
+│   │   └── api/
+│   │
+│   ├── scripts/
+│   │   ├── create_admin.py
+│   │   └── seed_data.py
+│   │
+│   ├── .env.example
+│   ├── pyproject.toml
+│   ├── uv.lock
+│   ├── alembic.ini
+│   ├── Dockerfile
+│   └── README.md
+│
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       └── publish.yml
+│
+├── docker-compose.yml
+├── .gitignore
+├── .dockerignore
+├── .editorconfig
+└── README.md
+```
+
+Cette structure est une cible, pas une autorisation de détruire l'organisation existante.
+
+Si un frontend existe déjà, conserve-le intégralement. Adapte l'emplacement du backend à l'organisation réelle du dépôt.
+
+Évite de multiplier les couches inutiles. Chaque module doit avoir une responsabilité claire.
+
+---
+
+# 6. GESTION DE GIT : OBLIGATOIRE
+
+C'est une partie essentielle de la mission.
+
+Tu dois commencer par examiner l'état réel du dépôt.
+
+## 6.1 Audit préalable
+
+Avant toute modification :
+
+1. Affiche le chemin du workspace.
+2. Examine la structure des fichiers.
+3. Vérifie la présence du dossier `.git`.
+4. Exécute `git status`.
+5. Consulte les branches existantes.
+6. Consulte les derniers commits.
+7. Identifie les éventuelles modifications non enregistrées.
+8. Identifie les fichiers frontend et backend existants.
+
+Ne supprime, ne remplace et ne réinitialise aucun travail existant.
+
+Ne fais jamais `git reset --hard`, `git clean -fd`, ni aucune commande destructive pour simplifier ton travail.
+
+Ne modifie pas les changements existants de l'utilisateur.
+
+## 6.2 Initialisation
+
+Si aucun dépôt Git n'existe :
+
+- Initialise Git.
+- Crée la branche principale `main`.
+- Prépare un `.gitignore` professionnel.
+- Ajoute les fichiers de base nécessaires.
+- Vérifie les fichiers qui seront indexés.
+- Effectue un premier commit propre.
+
+Si un dépôt existe déjà, conserve son historique et ses branches.
+
+Vérifie que `.env`, les secrets, les caches, les environnements virtuels, les fichiers temporaires et les bases locales ne seront jamais versionnés.
+
+Ne configure pas une identité Git fictive. Si les informations d'auteur manquent et empêchent les commits, indique précisément les commandes à exécuter pour les configurer.
+
+## 6.3 Stratégie de branches
+
+Utilise une stratégie simple inspirée de Gitflow.
+
+La branche `main` doit toujours contenir une version fonctionnelle et testée.
+
+Crée une branche indépendante pour chaque grande étape :
+
+```text
+main
+│
+├── chore/backend-foundation
+│
+├── feat/database-mysql
+│
+├── feat/authentication-rbac
+│
+├── feat/administrative-procedures
+│
+├── feat/support-requests
+│
+├── feat/quotes-appointments
+│
+├── feat/voice-guides
+│
+├── test/backend-quality
+│
+├── ci/github-actions
+│
+└── build/docker-production
+```
+
+Adapte le nombre de branches si une fonctionnalité est déjà correctement réalisée.
+
+Pour chaque étape :
+
+1. Repars de `main` à jour.
+2. Crée une branche dédiée.
+3. Effectue le développement.
+4. Exécute les tests pertinents.
+5. Vérifie le linting et le formatage.
+6. Inspecte `git diff`.
+7. Corrige les éventuels problèmes.
+8. Effectue un ou plusieurs commits atomiques.
+9. Reviens sur `main`.
+10. Fusionne uniquement après validation de l'étape.
+11. Vérifie à nouveau l'état du dépôt.
+
+Utilise de préférence des fusions `--no-ff` pour conserver une trace lisible des étapes importantes.
+
+Ne pousse rien vers un dépôt distant sans autorisation explicite.
+
+Si le dépôt distant est déjà configuré, prépare le travail pour qu'il soit publiable, sans contourner les protections de branches.
+
+## 6.4 Convention de commits
+
+Utilise Conventional Commits avec des descriptions en français.
+
+Exemples :
+
+```text
+chore: initialiser le dépôt et la structure backend
+chore(config): configurer les outils de développement
+feat(database): intégrer MySQL et SQLAlchemy
+feat(database): ajouter les modèles et migrations
+feat(auth): implémenter l'inscription et la connexion
+feat(auth): sécuriser le renouvellement des sessions
+feat(rbac): appliquer les permissions par rôle
+feat(procedures): développer la gestion des démarches
+feat(requests): ajouter les demandes d'assistance
+feat(quotes): intégrer la gestion des devis
+feat(appointments): gérer les rendez-vous
+feat(voice): ajouter les messages audio guidés
+test(api): couvrir les routes et les autorisations
+ci: mettre en place le pipeline GitHub Actions
+build(docker): configurer les images et services
+docs: documenter l'installation et l'utilisation de l'API
+```
+
+Règles :
+
+- Un commit = un changement logique.
+- N'effectue pas un seul énorme commit à la fin.
+- N'effectue pas de commits vides.
+- N'inclus jamais de secrets.
+- Ne fais pas de `git add .` aveuglément.
+- Vérifie le contenu exact de chaque commit avant de le créer.
+- Ne valide pas du code qui ne passe pas les tests.
+- Ne masque pas des erreurs avec des commits de correction artificiels.
+
+Conserve les branches de travail importantes pour permettre de retrouver les différentes étapes.
+
+---
+
+# 7. CONCEPTION DE LA BASE DE DONNÉES MYSQL
+
+Conçois un schéma relationnel cohérent, normalisé et documenté.
+
+Utilise :
+
+- InnoDB.
+- `utf8mb4`.
+- Clés primaires.
+- Clés étrangères.
+- Contraintes `UNIQUE`.
+- Contraintes `NOT NULL` lorsque pertinentes.
+- Index sur les colonnes utilisées pour les recherches.
+- `DECIMAL` pour les montants.
+- Dates stockées et manipulées de manière cohérente en UTC.
+- Suppression logique ou désactivation lorsque la conservation des données est nécessaire.
+
+Privilégie des identifiants UUID représentés de manière compatible avec MySQL, sans complexifier inutilement leur génération.
+
+## 7.1 Tables utilisateurs
+
+### `roles`
+
+Champs :
+
+- `id`
+- `code`
+- `name`
+- `description`
+- `created_at`
+
+Rôles à initialiser :
+
+- citizen
+- technician
+- admin
+
+Les rôles doivent être insérés de manière idempotente.
+
+### `users`
+
+Champs minimum :
+
+- `id`
+- `role_id`
+- `full_name`
+- `phone`
+- `email` nullable
+- `password_hash`
+- `is_active`
+- `created_at`
+- `updated_at`
+
+Contraintes :
+
+- Téléphone unique.
+- E-mail unique lorsqu'il est renseigné.
+- Mot de passe jamais stocké en clair.
+- Ne jamais retourner `password_hash` dans une réponse API.
+- Prévoir une normalisation du numéro de téléphone adaptée aux formats utilisés au Sénégal.
+- Les identifiants ne doivent pas apparaître dans des journaux sensibles.
+
+### `auth_sessions`
+
+Cette table conserve les sessions de renouvellement.
+
+Champs :
+
+- `id`
+- `user_id`
+- `refresh_token_hash`
+- `expires_at`
+- `revoked_at`
+- `created_at`
+- `replaced_by_session_id` nullable
+
+Ne jamais enregistrer les jetons de renouvellement en clair.
+
+## 7.2 Tables des démarches administratives
+
+### `administrative_procedures`
+
+Champs :
+
+- `id`
+- `title`
+- `slug`
+- `description`
+- `authority`
+- `is_published`
+- `created_at`
+- `updated_at`
+- `last_verified_at`
+
+### `procedure_steps`
+
+Champs :
+
+- `id`
+- `procedure_id`
+- `position`
+- `title`
+- `description`
+
+### `procedure_requirements`
+
+Champs :
+
+- `id`
+- `procedure_id`
+- `description`
+- `is_mandatory`
+
+### `procedure_sources`
+
+Champs :
+
+- `id`
+- `procedure_id`
+- `source_name`
+- `source_url`
+- `verified_at`
+
+Les fiches doivent pouvoir être mises à jour indépendamment du code.
+
+Ne peuple pas les procédures avec de fausses informations. Les fiches non vérifiées doivent rester non publiées.
+
+## 7.3 Tables d'assistance informatique
+
+### `service_requests`
+
+Champs :
+
+- `id`
+- `reference_code`
+- `user_id`
+- `technician_id` nullable
+- `request_type`
+- `title`
+- `description`
+- `device_type`
+- `brand` nullable
+- `model` nullable
+- `operating_system` nullable
+- `service_mode`
+- `status`
+- `created_at`
+- `updated_at`
+
+Le `reference_code` doit être unique et non prévisible.
+
+Prévois des index pour :
+
+- `user_id`
+- `technician_id`
+- `status`
+- `created_at`
+- `reference_code`
+
+### `request_status_history`
+
+Champs :
+
+- `id`
+- `request_id`
+- `actor_user_id`
+- `previous_status`
+- `new_status`
+- `comment`
+- `is_customer_visible`
+- `created_at`
+
+L'historique ne doit pas pouvoir être supprimé ou modifié arbitrairement par un citoyen.
+
+### Pièces jointes
+
+N'implémente un système de pièces jointes que si cela est utile au formulaire de demande ou déjà prévu dans le frontend.
+
+Si tu l'implémentes :
+
+- Stocke les fichiers hors de MySQL.
+- Conserve uniquement leurs métadonnées et références dans la base.
+- Utilise des noms de fichiers aléatoires.
+- Vérifie les extensions, types MIME et tailles.
+- Protège l'accès aux fichiers.
+- Ne sers pas directement des chemins locaux fournis par un utilisateur.
+
+## 7.4 Tables des devis
+
+### `quotes`
+
+Champs :
+
+- `id`
+- `request_id`
+- `technician_id`
+- `amount`
+- `currency`
+- `diagnosis`
+- `status`
+- `valid_until`
+- `created_at`
+- `updated_at`
+
+Statuts :
+
+- `draft`
+- `sent`
+- `accepted`
+- `rejected`
+- `expired`
+
+Les modifications d'un devis déjà accepté doivent être interdites ou passer par une nouvelle version clairement tracée.
+
+## 7.5 Tables des rendez-vous
+
+### `appointments`
+
+Champs :
+
+- `id`
+- `request_id`
+- `user_id`
+- `technician_id` nullable
+- `starts_at`
+- `ends_at`
+- `mode`
+- `location` nullable
+- `meeting_url` nullable
+- `status`
+- `created_at`
+- `updated_at`
+
+Modalités :
+
+- `remote`
+- `on_site`
+
+Statuts :
+
+- `requested`
+- `confirmed`
+- `completed`
+- `cancelled`
+- `no_show`
+
+Vérifie :
+
+- Que la date de fin est postérieure à la date de début.
+- Que le rendez-vous est associé à une demande valide.
+- Que le technicien ne possède pas deux rendez-vous confirmés qui se chevauchent.
+- Que seules les personnes autorisées peuvent confirmer ou annuler un rendez-vous.
+
+Effectue les contrôles sensibles dans une transaction afin de réduire les risques de concurrence.
+
+## 7.6 Tables des messages vocaux
+
+### `voice_guides`
+
+Champs :
+
+- `id`
+- `key`
+- `title`
+- `language_code`
+- `transcript` nullable
+- `audio_path`
+- `is_active`
+- `sort_order`
+- `created_at`
+- `updated_at`
+
+La langue wolof peut utiliser le code `wo`.
+
+Ces enregistrements servent aux messages audio préenregistrés. Ne construis pas une infrastructure de traitement IA autour de cette table.
+
+---
+
+# 8. AUTHENTIFICATION ET AUTORISATIONS
+
+La sécurité de cette partie est prioritaire.
+
+## 8.1 Hachage des mots de passe
+
+Utilise Argon2id via une bibliothèque maintenue et compatible avec FastAPI.
+
+Interdictions :
+
+- Mot de passe en clair.
+- MD5.
+- SHA1.
+- SHA256 simple pour les mots de passe.
+- Algorithme de hachage improvisé.
+
+Valide les mots de passe à l'inscription avec des règles cohérentes et documentées.
+
+Ne journalise jamais un mot de passe.
+
+## 8.2 Jetons et sessions
+
+Mets en place une authentification composée de :
+
+- Jeton d'accès JWT de courte durée.
+- Jeton de renouvellement à forte entropie.
+- Rotation des jetons de renouvellement.
+- Stockage uniquement du hash du jeton de renouvellement.
+- Révocation des sessions.
+- Expiration explicite.
+
+Le JWT doit comporter les claims nécessaires, notamment :
+
+- `sub`
+- `iat`
+- `exp`
+- `jti`
+- `iss`
+- `aud`
+
+Fixe explicitement les algorithmes acceptés et vérifie les claims.
+
+Ne fais jamais confiance à l'algorithme annoncé par le jeton entrant.
+
+Pour une application web, privilégie :
+
+- Access token retourné dans la réponse d'authentification et conservé côté client de manière prudente.
+- Refresh token dans un cookie `HttpOnly`.
+- Cookie `Secure` en production.
+- Politique `SameSite` adaptée.
+- Protection CSRF des opérations utilisant les cookies.
+- Configuration explicite des origines CORS autorisées.
+
+Documente clairement le fonctionnement des cookies en développement et en production.
+
+Ne stocke pas les jetons dans les logs.
+
+## 8.3 Permissions
+
+Implémente les autorisations dans un emplacement centralisé.
+
+Les règles ne doivent pas être dupliquées de manière incohérente dans chaque route.
+
+### Citoyen
+
+Peut :
+
+- Créer son compte.
+- Consulter et modifier son profil autorisé.
+- Consulter les procédures publiées.
+- Consulter les messages audio actifs.
+- Créer une demande informatique.
+- Consulter uniquement ses demandes.
+- Consulter le suivi de ses demandes.
+- Consulter les devis qui lui sont adressés.
+- Accepter ou refuser ses devis.
+- Proposer et consulter ses rendez-vous.
+
+Ne peut pas :
+
+- Consulter les demandes d'autres citoyens.
+- Changer son rôle.
+- S'attribuer un technicien.
+- Créer un compte administrateur.
+- Modifier les procédures.
+
+### Technicien
+
+Peut :
+
+- Consulter son profil.
+- Voir les demandes qui lui sont attribuées.
+- Faire avancer les demandes dont il a la charge.
+- Enregistrer un diagnostic.
+- Créer les devis autorisés.
+- Confirmer ou terminer les interventions autorisées.
+- Consulter ses rendez-vous.
+
+Ne peut pas :
+
+- S'attribuer arbitrairement les demandes.
+- Consulter toutes les demandes sans autorisation.
+- Créer un administrateur.
+- Modifier les rôles des autres utilisateurs.
+- Modifier les procédures administratives sans permission.
+
+### Administrateur
+
+Peut :
+
+- Gérer les comptes.
+- Attribuer les rôles.
+- Activer ou désactiver les utilisateurs.
+- Consulter les demandes.
+- Attribuer les techniciens.
+- Gérer les devis et les rendez-vous.
+- Gérer les procédures.
+- Gérer les sources des procédures.
+- Gérer les messages audio.
+- Consulter les événements importants.
+
+Protection supplémentaire : ne permets pas de supprimer ou désactiver le dernier administrateur actif.
+
+## 8.4 Sécurité contre les accès indirects
+
+Vérifie systématiquement les droits sur la ressource demandée.
+
+Ne te limite jamais à vérifier que l'utilisateur possède un jeton valide.
+
+Exemple :
+
+Un citoyen A ne doit jamais pouvoir consulter la demande du citoyen B en remplaçant simplement l'identifiant dans l'URL.
+
+Un technicien A ne doit pas pouvoir modifier une demande attribuée au technicien B.
+
+Teste explicitement ces scénarios.
+
+---
+
+# 9. API REST À IMPLÉMENTER
+
+Préfixe toutes les routes métier avec :
+
+`/api/v1`
+
+Utilise les méthodes HTTP adaptées et des codes de réponse cohérents.
+
+Tous les endpoints doivent disposer de schémas d'entrée et de sortie Pydantic.
+
+## 9.1 Authentification
+
+```text
+POST   /api/v1/auth/register
+POST   /api/v1/auth/login
+POST   /api/v1/auth/refresh
+POST   /api/v1/auth/logout
+GET    /api/v1/auth/me
+```
+
+## 9.2 Utilisateurs
+
+```text
+GET    /api/v1/users/me
+PATCH  /api/v1/users/me
+
+GET    /api/v1/admin/users
+GET    /api/v1/admin/users/{user_id}
+PATCH  /api/v1/admin/users/{user_id}/role
+PATCH  /api/v1/admin/users/{user_id}/status
+```
+
+## 9.3 Procédures
+
+```text
+GET    /api/v1/procedures
+GET    /api/v1/procedures/{slug}
+
+POST   /api/v1/admin/procedures
+PATCH  /api/v1/admin/procedures/{procedure_id}
+DELETE /api/v1/admin/procedures/{procedure_id}
+
+POST   /api/v1/admin/procedures/{procedure_id}/steps
+POST   /api/v1/admin/procedures/{procedure_id}/requirements
+POST   /api/v1/admin/procedures/{procedure_id}/sources
+```
+
+## 9.4 Demandes d'assistance
+
+```text
+POST   /api/v1/requests
+GET    /api/v1/requests
+GET    /api/v1/requests/{request_id}
+GET    /api/v1/requests/{request_id}/tracking
+
+POST   /api/v1/admin/requests/{request_id}/assign
+POST   /api/v1/requests/{request_id}/status
+```
+
+Le comportement de `GET /requests` dépend du rôle connecté :
+
+- Citoyen : demandes personnelles.
+- Technicien : demandes attribuées.
+- Administrateur : toutes les demandes autorisées.
+
+## 9.5 Devis
+
+```text
+POST   /api/v1/requests/{request_id}/quotes
+GET    /api/v1/quotes/{quote_id}
+POST   /api/v1/quotes/{quote_id}/accept
+POST   /api/v1/quotes/{quote_id}/reject
+```
+
+## 9.6 Rendez-vous
+
+```text
+POST   /api/v1/appointments
+GET    /api/v1/appointments
+GET    /api/v1/appointments/{appointment_id}
+
+POST   /api/v1/appointments/{appointment_id}/confirm
+POST   /api/v1/appointments/{appointment_id}/cancel
+POST   /api/v1/appointments/{appointment_id}/complete
+```
+
+## 9.7 Messages vocaux
+
+```text
+GET    /api/v1/voice-guides
+GET    /api/v1/voice-guides/{key}
+
+POST   /api/v1/admin/voice-guides
+PATCH  /api/v1/admin/voice-guides/{guide_id}
+DELETE /api/v1/admin/voice-guides/{guide_id}
+```
+
+Les routes d'administration doivent toutes être protégées.
+
+## 9.8 Santé de l'application
+
+```text
+GET    /health/live
+GET    /health/ready
+```
+
+`live` vérifie que le processus fonctionne.
+
+`ready` vérifie que l'application est opérationnelle, notamment sa capacité à accéder à MySQL.
+
+Ne révèle jamais de secrets ou d'informations sensibles dans ces réponses.
+
+---
+
+# 10. QUALITÉ DE L'API
+
+L'API doit être conçue pour être facilement intégrable au frontend.
+
+Respecte les règles suivantes :
+
+1. Versionnement `/api/v1`.
+2. Réponses Pydantic explicites.
+3. Pagination des listes.
+4. Filtres et tri contrôlés.
+5. Codes HTTP cohérents.
+6. Gestion uniforme des erreurs.
+7. Validation des entrées.
+8. Messages d'erreur utiles sans révéler les détails internes.
+9. Documentation OpenAPI claire.
+10. Descriptions des endpoints et des rôles autorisés.
+
+Ne retourne jamais les objets SQLAlchemy directement sans schéma de sortie.
+
+N'expose jamais :
+
+- `password_hash`
+- `refresh_token_hash`
+- Les secrets internes.
+- Les données privées d'un autre utilisateur.
+- Les chemins locaux de fichiers sensibles.
+- Les traces internes détaillées d'une erreur en production.
+
+Les changements d'état métier doivent être réalisés par des fonctions de service qui vérifient les transitions autorisées.
+
+N'autorise pas un simple PATCH libre à modifier n'importe quel champ de statut.
+
+---
+
+# 11. MIGRATIONS ET INITIALISATION DE LA BASE
+
+Utilise Alembic.
+
+Exigences :
+
+- Configuration compatible MySQL.
+- Détection correcte des modèles.
+- Migrations versionnées.
+- Migration initiale complète.
+- Possibilité de revenir sur une migration lorsque cela est techniquement sûr.
+- Aucune suppression de données non maîtrisée.
+- Les migrations doivent être exécutables de manière reproductible.
+
+N'utilise pas `Base.metadata.create_all()` comme mécanisme normal de création de la base en production.
+
+Prévois une commande claire pour appliquer les migrations.
+
+Prévois un script de seed idempotent qui crée les trois rôles.
+
+Ne crée pas un administrateur avec un mot de passe codé en dur.
+
+Prévois un script sécurisé de création du premier administrateur, avec saisie interactive ou variables d'environnement temporaires.
+
+Le script ne doit jamais afficher ni journaliser le mot de passe.
+
+---
+
+# 12. CONFIGURATION ET VARIABLES D'ENVIRONNEMENT
+
+Centralise la configuration dans une classe Pydantic Settings.
+
+Crée un `.env.example` documenté, sans aucun secret réel.
+
+Variables attendues, à adapter si nécessaire :
+
+```env
+APP_NAME=TERANGA ASSIST API
+APP_ENV=development
+DEBUG=false
+API_V1_PREFIX=/api/v1
+
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
+MYSQL_DATABASE=teranga_assist
+MYSQL_USER=teranga_app
+MYSQL_PASSWORD=
+
+DATABASE_URL=
+
+JWT_SECRET_KEY=
+JWT_ALGORITHM=HS256
+JWT_ACCESS_TOKEN_EXPIRE_MINUTES=15
+REFRESH_TOKEN_EXPIRE_DAYS=7
+JWT_ISSUER=teranga-assist
+JWT_AUDIENCE=teranga-assist-web
+
+CORS_ORIGINS=http://localhost:5173,http://localhost:3000
+
+COOKIE_SECURE=false
+COOKIE_SAMESITE=lax
+
+LOG_LEVEL=INFO
+```
+
+Adapte les noms si nécessaire, mais :
+
+- Les secrets doivent être obligatoires en production.
+- Les valeurs de développement doivent être clairement distinguées.
+- Le démarrage en production doit échouer si une configuration critique manque.
+- Les erreurs de configuration doivent être explicites.
+- Aucun secret ne doit être commité.
+
+---
+
+# 13. DOCKER ET ENVIRONNEMENT DE DÉVELOPPEMENT
+
+Crée un environnement reproductible avec Docker Compose.
+
+Services prévus :
+
+1. Application FastAPI.
+2. MySQL 8.4 LTS.
+3. Volume persistant pour MySQL.
+
+Exigences :
+
+- Dockerfile professionnel.
+- Image Python slim lorsque compatible.
+- Utilisateur non-root dans le conteneur applicatif.
+- `.dockerignore`.
+- Healthcheck MySQL.
+- Healthcheck API.
+- Persistance de la base.
+- Variables d'environnement.
+- Redémarrage adapté.
+- Pas de mot de passe réel dans les fichiers versionnés.
+
+Le conteneur applicatif doit attendre que MySQL soit disponible avant d'exécuter les opérations qui dépendent de la base.
+
+N'utilise pas un simple délai fixe comme seule stratégie d'attente : utilise un healthcheck et une gestion correcte de la disponibilité.
+
+Prévois deux usages clairement documentés :
+
+- Démarrage local de développement.
+- Construction et exécution d'une image proche de la production.
+
+Ne publie pas inutilement MySQL sur toutes les interfaces réseau de la machine.
+
+---
+
+# 14. TESTS AUTOMATISÉS OBLIGATOIRES
+
+Écris de vrais tests.
+
+Ne te contente pas de lancer l'application manuellement et de dire qu'elle fonctionne.
+
+Utilise Pytest et HTTPX.
+
+Les tests doivent couvrir au minimum :
+
+## Authentification
+
+- Inscription valide.
+- Inscription avec téléphone déjà utilisé.
+- Inscription avec e-mail déjà utilisé.
+- Refus d'une inscription qui tente de choisir `admin`.
+- Connexion valide.
+- Mauvais mot de passe.
+- Compte désactivé.
+- Jeton expiré.
+- Jeton malformé.
+- Renouvellement valide.
+- Rotation du refresh token.
+- Réutilisation d'un refresh token révoqué.
+- Déconnexion.
+- Accès à une route protégée sans jeton.
+
+## Autorisations
+
+- Citoyen incapable d'accéder à une route admin.
+- Technicien incapable d'accéder à une route admin.
+- Citoyen incapable de modifier le rôle d'un compte.
+- Citoyen A incapable de consulter les demandes de B.
+- Technicien A incapable de modifier les demandes de B.
+- Administrateur capable de gérer les utilisateurs.
+- Protection du dernier administrateur actif.
+
+## Procédures
+
+- Consultation publique des procédures publiées.
+- Procédures non publiées invisibles au public.
+- Administration réservée aux administrateurs.
+- Contrôle des sources et de leur état de vérification.
+
+## Assistance informatique
+
+- Création d'une demande valide.
+- Validation des champs.
+- Consultation des demandes selon le rôle.
+- Attribution à un technicien.
+- Historique des changements.
+- Refus des transitions de statut invalides.
+- Contrôle des droits sur chaque demande.
+
+## Devis
+
+- Création par un technicien autorisé.
+- Refus d'un devis par un citoyen non concerné.
+- Acceptation par le propriétaire.
+- Refus d'une décision incohérente ou répétée.
+- Validation des montants.
+
+## Rendez-vous
+
+- Création d'une demande de rendez-vous.
+- Confirmation autorisée.
+- Refus d'un rendez-vous non autorisé.
+- Vérification des dates.
+- Prévention des chevauchements entre rendez-vous confirmés d'un même technicien.
+- Annulation autorisée.
+
+## Messages audio
+
+- Liste publique des messages actifs.
+- Messages inactifs non exposés au public.
+- Administration protégée.
+
+**Important : utilise MySQL dans les tests d'intégration et dans le pipeline CI.**
+
+Ne te repose pas uniquement sur SQLite pour tester une application destinée à MySQL. Les comportements, contraintes et transactions peuvent différer.
+
+Les tests unitaires peuvent utiliser des doubles ou des mocks lorsque cela est pertinent.
+
+Atteins une bonne couverture des services métier et des règles d'autorisation. Ne crée pas des tests artificiels simplement pour gonfler le pourcentage.
+
+---
+
+# 15. PIPELINE CI/CD AVEC GITHUB ACTIONS
+
+Crée un pipeline professionnel.
+
+Le pipeline doit être versionné dans :
+
+```text
+.github/workflows/
+    ci.yml
+    publish.yml
+```
+
+## 15.1 CI — Intégration continue
+
+Déclencheurs :
+
+- Push sur `main`.
+- Pull request vers `main`.
+- Push sur les branches de fonctionnalité.
+
+Étapes attendues :
+
+1. Checkout du dépôt.
+2. Installation de Python.
+3. Installation des dépendances verrouillées.
+4. Démarrage d'un service MySQL 8.4.
+5. Attente de la disponibilité de MySQL.
+6. Vérification Ruff.
+7. Vérification du formatage.
+8. Vérification de typage si configurée.
+9. Application des migrations.
+10. Exécution des tests unitaires.
+11. Exécution des tests d'intégration.
+12. Rapport de couverture.
+13. Vérification des dépendances vulnérables.
+14. Construction de l'image Docker.
+
+Le pipeline doit échouer si les tests ou les contrôles critiques échouent.
+
+Configure les variables de test pour utiliser une base MySQL temporaire dédiée aux tests.
+
+Ne connecte jamais la CI à une vraie base de production.
+
+Utilise des permissions GitHub minimales pour chaque workflow.
+
+Utilise des versions maintenues des actions, et évite les références flottantes comme `@master`.
+
+## 15.2 CD — Publication de l'image
+
+Configure une publication de l'image Docker dans GitHub Container Registry (GHCR).
+
+Déclenchement souhaité :
+
+- Création d'un tag de version conforme, par exemple `v0.1.0`.
+- Éventuellement publication lors d'une release GitHub.
+
+Le workflow doit :
+
+1. Construire l'image.
+2. Appliquer un tag correspondant à la version.
+3. Appliquer un tag `latest` uniquement selon une règle de publication documentée.
+4. Se connecter au GHCR avec `GITHUB_TOKEN`.
+5. Publier l'image.
+6. Utiliser uniquement les permissions nécessaires.
+
+Ne publie pas une image non testée.
+
+## 15.3 Déploiement réel
+
+N'invente pas un hébergeur, une adresse IP, un domaine ou des identifiants SSH.
+
+Prépare une étape de déploiement conditionnelle utilisant les environnements GitHub (`staging` et `production`), mais ne l'active que lorsqu'une cible et ses secrets ont réellement été définis.
+
+Si aucun serveur ou fournisseur de déploiement n'est configuré :
+
+- Termine la CI.
+- Termine la construction et la publication conditionnelle de l'image.
+- Prépare les instructions de déploiement.
+- Documente précisément les éléments manquants pour activer le déploiement automatique.
+
+Ne prétends jamais qu'un déploiement en production a eu lieu si aucun environnement réel n'a été configuré.
+
+---
+
+# 16. JOURNALISATION, ERREURS ET MAINTENABILITÉ
+
+Mets en place :
+
+- Journalisation centralisée.
+- Niveaux de log cohérents.
+- Logs structurés lorsque pertinent.
+- Identifiant de corrélation par requête.
+- Gestion uniforme des exceptions.
+- Messages d'erreur compréhensibles.
+- Protection des données sensibles dans les logs.
+
+Ne journalise jamais :
+
+- Mots de passe.
+- Jetons JWT.
+- Cookies.
+- Secrets.
+- Contenu confidentiel des demandes sans nécessité.
+- Données personnelles inutiles.
+
+Ajoute des mécanismes de validation et de contrôle d'accès à tous les points d'entrée.
+
+Évite :
+
+- Les fonctions trop longues.
+- Les routes contenant toute la logique métier.
+- Les imports circulaires.
+- Les dépendances inutiles.
+- Les duplications de logique.
+- Les fichiers monolithiques de plusieurs milliers de lignes.
+- Les `except Exception: pass`.
+- Les valeurs métier codées en dur dans les routes.
+
+Le code doit être typé, lisible et documenté.
+
+---
+
+# 17. DOCUMENTATION À LIVRER
+
+La documentation est un livrable obligatoire.
+
+## README principal
+
+Présente :
+
+- Le projet TERANGA ASSIST.
+- La mission du backend.
+- L'architecture.
+- La stack technique.
+- La configuration requise.
+- Les instructions d'installation.
+- Le démarrage avec Docker.
+- Le démarrage sans Docker.
+- La configuration de MySQL.
+- Les migrations.
+- La création du premier administrateur.
+- L'exécution des tests.
+- La documentation de l'API.
+- Le pipeline CI/CD.
+- Les consignes de sécurité.
+
+## Documentation technique complémentaire
+
+Prévois :
+
+```text
+docs/
+    architecture.md
+    database.md
+    api.md
+    authentication.md
+    permissions.md
+    git-workflow.md
+    ci-cd.md
+    deployment.md
+```
+
+Ajoute :
+
+- Un diagramme d'architecture.
+- Un diagramme entité-association ou ERD.
+- Une description des tables.
+- Une matrice des rôles et permissions.
+- Les principaux flux métier.
+- Les transitions de statuts.
+- Des exemples de requêtes API.
+- Des exemples de réponses.
+- Les codes HTTP utilisés.
+
+La documentation Swagger/OpenAPI doit être fonctionnelle.
+
+---
+
+# 18. BONNES PRATIQUES DE SÉCURITÉ ET DE PROTECTION DES DONNÉES
+
+Applique le principe du moindre privilège.
+
+Vérifie systématiquement les droits avant toute lecture ou modification de données sensibles.
+
+Prévois :
+
+- Validation stricte des entrées.
+- Protection contre les injections SQL via SQLAlchemy et les requêtes paramétrées.
+- CORS limité aux domaines autorisés.
+- Contrôle des tentatives de connexion.
+- Limitation des requêtes sensibles.
+- Protection des fichiers téléversés si cette fonctionnalité est retenue.
+- Configuration HTTPS en production.
+- Politique de conservation et de suppression des données.
+- Accès sécurisé aux données personnelles.
+- Traçabilité des opérations administratives.
+
+La plateforme étant destinée à des utilisateurs au Sénégal, documente également les points à vérifier avant un déploiement réel au regard de la réglementation sénégalaise sur la protection des données personnelles.
+
+Ne prétends pas qu'une conformité réglementaire complète est acquise uniquement parce que des mécanismes techniques ont été ajoutés.
+
+---
+
+# 19. MÉTHODE DE TRAVAIL OBLIGATOIRE
+
+Tu dois travailler par phases.
+
+Ne génère pas tout le backend dans un seul fichier et ne fais pas un unique commit massif.
+
+## PHASE 0 — Audit et sécurisation du dépôt
+
+- Inspecter le workspace.
+- Vérifier Git.
+- Identifier les éléments existants.
+- Protéger les modifications de l'utilisateur.
+- Initialiser Git si nécessaire.
+- Préparer `.gitignore`.
+- Faire le premier commit lorsque cela est possible.
+
+Livrable : dépôt sain et état initial documenté.
+
+## PHASE 1 — Fondations du backend
+
+- Structure du projet.
+- Configuration.
+- Gestion des dépendances.
+- Application FastAPI minimale.
+- Gestion des exceptions.
+- Logging.
+- Healthchecks.
+- Documentation initiale.
+
+Livrable : application démarrable.
+
+## PHASE 2 — MySQL et modèles
+
+- MySQL.
+- SQLAlchemy.
+- Alembic.
+- Modèles relationnels.
+- Relations.
+- Index.
+- Contraintes.
+- Migrations.
+- Seed idempotent.
+
+Livrable : base de données opérationnelle et migrable.
+
+## PHASE 3 — Authentification et rôles
+
+- Inscription.
+- Connexion.
+- Déconnexion.
+- JWT.
+- Rotation des sessions.
+- Argon2id.
+- Gestion des utilisateurs.
+- Permissions.
+- Tests de sécurité.
+
+Livrable : système de comptes fonctionnel et sécurisé.
+
+## PHASE 4 — Procédures administratives
+
+- Modèles et schémas.
+- Routes publiques.
+- Routes administrateur.
+- Gestion des sources.
+- Publication.
+- Tests.
+
+Livrable : gestion fonctionnelle des informations administratives.
+
+## PHASE 5 — Assistance informatique
+
+- Création des demandes.
+- Attribution.
+- Consultation selon le rôle.
+- Historique de suivi.
+- Transitions d'état.
+- Tests.
+
+Livrable : cycle de vie d'une demande fonctionnel.
+
+## PHASE 6 — Devis et rendez-vous
+
+- Création et gestion des devis.
+- Acceptation et refus.
+- Propositions de rendez-vous.
+- Confirmation.
+- Annulation.
+- Gestion des conflits de créneaux.
+- Tests.
+
+Livrable : cycle de prestation informatique fonctionnel.
+
+## PHASE 7 — Messages vocaux
+
+- Modèles des guides vocaux.
+- Routes de consultation.
+- Gestion administrateur.
+- Références audio.
+- Tests.
+
+Livrable : API prête à servir les messages audio préenregistrés.
+
+## PHASE 8 — Qualité et sécurité
+
+- Vérification du code.
+- Ruff.
+- Typage.
+- Tests unitaires et intégration.
+- Couverture.
+- Audit des dépendances.
+- Revue des autorisations.
+- Vérification des données exposées.
+
+Livrable : backend validé par une suite de contrôles automatisés.
+
+## PHASE 9 — Docker et CI/CD
+
+- Dockerfile.
+- Docker Compose.
+- MySQL.
+- Healthchecks.
+- GitHub Actions.
+- CI.
+- Construction de l'image.
+- Publication GHCR conditionnelle.
+- Documentation du déploiement.
+
+Livrable : environnement reproductible et pipeline automatisé.
+
+## PHASE 10 — Stabilisation finale
+
+- Relecture de l'architecture.
+- Suppression du code mort.
+- Contrôle des migrations.
+- Exécution complète des tests.
+- Vérification du README.
+- Vérification Git.
+- Fusion des branches validées.
+- Vérification que `main` est fonctionnelle.
+
+Livrable : backend complet, documenté et prêt à être intégré au frontend.
+
+---
+
+# 20. CRITÈRES DE VALIDATION FINALE
+
+Le travail n'est pas terminé tant que les critères suivants ne sont pas satisfaits.
+
+### Base de données
+
+- MySQL démarre.
+- L'application se connecte.
+- Les migrations fonctionnent.
+- Les relations et contraintes sont cohérentes.
+- Les données de référence sont initialisées sans doublons.
+
+### Authentification
+
+- Inscription fonctionnelle.
+- Connexion fonctionnelle.
+- Déconnexion fonctionnelle.
+- Renouvellement sécurisé.
+- Sessions révocables.
+- Hashage Argon2id.
+- Aucune escalade de privilèges.
+
+### Autorisations
+
+- Citoyen isolé sur ses propres données.
+- Technicien limité aux demandes attribuées.
+- Administrateur doté des permissions nécessaires.
+- Les contrôles sont réalisés côté serveur.
+
+### Fonctionnalités métier
+
+- Procédures administratives consultables.
+- Procédures administrables.
+- Demandes informatiques créables et suivables.
+- Attribution des demandes.
+- Devis créables et décidables.
+- Rendez-vous proposés, confirmés et annulés.
+- Messages audio préenregistrés consultables.
+
+### Qualité
+
+- Tests automatisés passants.
+- Aucun défaut critique de linting.
+- Schémas de validation cohérents.
+- Gestion uniforme des erreurs.
+- Documentation Swagger fonctionnelle.
+
+### Infrastructure
+
+- Docker Compose opérationnel.
+- Migrations reproductibles.
+- CI fonctionnelle sur GitHub Actions.
+- Image Docker constructible.
+- Publication conditionnelle documentée et fonctionnelle lorsque le dépôt distant le permet.
+
+### Git
+
+- Historique lisible.
+- Branches correspondant aux grandes étapes.
+- Commits atomiques.
+- Aucun secret commité.
+- `main` fonctionnelle et propre.
+- Aucun changement de l'utilisateur perdu.
+
+---
+
+# 21. CONSIGNES DE COMPORTEMENT PENDANT LA MISSION
+
+Respecte impérativement les règles suivantes :
+
+1. Commence par examiner le dépôt réel.
+2. Ne suppose jamais qu'un fichier ou une fonctionnalité n'existe pas avant de l'avoir vérifié.
+3. Ne détruis aucun travail déjà présent.
+4. Ne remplace pas arbitrairement les technologies existantes.
+5. Ne crée pas une seconde architecture si une architecture équivalente est déjà correctement installée.
+6. Ne demande pas de validation à chaque petit fichier ou modification sans conséquence.
+7. Prends les décisions techniques raisonnables dans le cadre du MVP et documente-les.
+8. Ne prétends jamais avoir exécuté une commande que tu n'as pas réellement exécutée.
+9. Ne dis jamais qu'un test passe sans l'avoir lancé.
+10. Ne masque pas les erreurs.
+11. N'invente aucune donnée administrative.
+12. Ne laisse aucune route d'administration non protégée.
+13. N'autorise aucune modification de rôle par l'utilisateur lui-même.
+14. N'utilise pas de secrets fictifs comme s'ils étaient de vrais secrets de production.
+15. Ne pousse pas de commits sans autorisation.
+16. Ne déclenche pas de déploiement réel sans cible configurée et autorisation.
+17. Fais des commits à chaque étape validée.
+18. Si une étape échoue, corrige-la avant de la fusionner dans `main`.
+19. En cas de blocage nécessitant une information que seul l'utilisateur peut fournir, explique précisément le blocage et les informations requises.
+20. Ne transforme pas le projet en architecture complexe qui dépasse le niveau de besoin du MVP.
+
+## 22. PREMIÈRE ACTION ATTENDUE
+
+Commence maintenant par la **PHASE 0 — AUDIT ET SÉCURISATION DU DÉPÔT**.
+
+Je veux voir :
+
+- Le chemin du projet.
+- La structure actuelle.
+- L'état Git.
+- Les branches présentes.
+- Les fichiers frontend et backend existants.
+- Les éventuelles modifications non enregistrées.
+- Les éléments à protéger.
+
+Ensuite, initialise Git uniquement si nécessaire, prépare la première étape et réalise le premier commit propre.
+
+**Ne t'arrête pas après avoir rédigé un plan. Exécute réellement les phases successives dans le workspace, jusqu'à obtenir un backend fonctionnel et testé ou jusqu'à rencontrer un blocage externe clairement identifié.**
+
+À chaque phase, donne un compte rendu concis :
+
+- Branche utilisée.
+- Fichiers créés ou modifiés.
+- Fonctionnalités livrées.
+- Commandes de test exécutées.
+- Résultats réels.
+- Commit effectué.
+- Éventuels problèmes restants.
+- Prochaine phase.
+
+L'objectif final est d'obtenir un backend TERANGA ASSIST professionnel, sécurisé, maintenable, documenté, versionné et prêt pour l'intégration avec le frontend et le futur module d'intelligence artificielle.

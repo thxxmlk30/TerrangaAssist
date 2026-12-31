@@ -1,0 +1,16 @@
+.env
+**/.env
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+.venv/
+*.egg-info/
+.uv-cache/
+dist/
+build/
