@@ -8,13 +8,18 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.db import Base, get_db
+from app.db import engine as configured_engine
 from app.main import app
 from app.models import Role, User
 
-test_engine = create_engine(
-    "sqlite://",
-    connect_args={"check_same_thread": False},
-    poolclass=StaticPool,
+test_engine = (
+    configured_engine
+    if configured_engine.dialect.name == "mysql"
+    else create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
 )
 TestSession = sessionmaker(bind=test_engine, expire_on_commit=False)
 
