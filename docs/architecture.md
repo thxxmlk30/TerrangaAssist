@@ -13,3 +13,5 @@ flowchart LR
 ```
 
 L’API n’intègre pas de moteur vocal IA. Les guides audio exposent une référence et des métadonnées.
+
+Chaque réponse inclut `X-Request-ID`; le middleware journalise méthode, chemin, statut et identifiant sans contenu de formulaire, cookie, jeton ni données de demande.
