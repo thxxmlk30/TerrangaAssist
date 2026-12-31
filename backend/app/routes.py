@@ -16,6 +16,7 @@ from app.core.config import settings
 from app.db import get_db
 from app.models import (
     Appointment,
+    AppointmentEvent,
     Procedure,
     Quote,
     RefreshSession,
@@ -99,6 +100,10 @@ class VoiceGuideInput(BaseModel):
 class StatusInput(BaseModel):
     status: RequestStatus
     note: str = Field(default="", max_length=2000)
+
+
+class ActivationInput(BaseModel):
+    is_active: bool
 
 
 class UserOutput(BaseModel):
@@ -328,6 +333,34 @@ def update_user_role(
     return user
 
 
+@router.patch(
+    "/admin/users/{user_id}/activation", response_model=UserOutput, tags=["administration"]
+)
+def set_user_activation(
+    user_id: int,
+    data: ActivationInput,
+    db: Db,
+    _: Annotated[User, Depends(require_roles(Role.admin))],
+):
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="Utilisateur introuvable")
+    if user.is_active and not data.is_active and user.role == Role.admin:
+        active_admin_ids = db.scalars(
+            select(User.id)
+            .where(User.role == Role.admin, User.is_active.is_(True))
+            .with_for_update()
+        ).all()
+        if len(active_admin_ids) <= 1:
+            raise HTTPException(
+                status_code=409, detail="Impossible de désactiver le dernier administrateur actif"
+            )
+    user.is_active = data.is_active
+    db.commit()
+    db.refresh(user)
+    return user
+
+
 @router.get("/procedures", tags=["démarches"])
 def list_procedures(db: Db):
     return db.scalars(select(Procedure).where(Procedure.is_published.is_(True))).all()
@@ -547,6 +580,15 @@ def propose_appointment(
         mode=data.mode,
     )
     db.add(appointment)
+    db.flush()
+    db.add(
+        AppointmentEvent(
+            appointment_id=appointment.id,
+            actor_id=user.id,
+            status=appointment.status,
+            note="Créneau proposé par le citoyen",
+        )
+    )
     db.commit()
     db.refresh(appointment)
     return appointment
@@ -579,6 +621,38 @@ def confirm_appointment(appointment_id: int, db: Db, user: Annotated[User, Depen
                 status_code=409, detail="Le technicien a déjà un rendez-vous sur ce créneau"
             )
     appointment.status = "confirmed"
+    db.add(
+        AppointmentEvent(
+            appointment_id=appointment.id,
+            actor_id=user.id,
+            status=appointment.status,
+            note="Créneau confirmé",
+        )
+    )
+    db.commit()
+    return appointment
+
+
+@router.patch("/appointments/{appointment_id}/reject", tags=["rendez-vous"])
+def reject_appointment(appointment_id: int, db: Db, user: Annotated[User, Depends(current_user)]):
+    appointment = db.get(Appointment, appointment_id)
+    if appointment is None:
+        raise HTTPException(status_code=404, detail="Rendez-vous introuvable")
+    if user.role != Role.admin and not (
+        user.role == Role.technician and user.id == appointment.technician_id
+    ):
+        raise HTTPException(status_code=403, detail="Permission insuffisante")
+    if appointment.status != "proposed":
+        raise HTTPException(status_code=409, detail="Le rendez-vous n’est plus en attente")
+    appointment.status = "rejected"
+    db.add(
+        AppointmentEvent(
+            appointment_id=appointment.id,
+            actor_id=user.id,
+            status="rejected",
+            note="Créneau refusé",
+        )
+    )
     db.commit()
     return appointment
 
@@ -598,8 +672,39 @@ def cancel_appointment(appointment_id: int, db: Db, user: Annotated[User, Depend
     if appointment.status not in {"proposed", "confirmed"}:
         raise HTTPException(status_code=409, detail="Rendez-vous déjà terminé")
     appointment.status = "cancelled"
+    db.add(
+        AppointmentEvent(
+            appointment_id=appointment.id,
+            actor_id=user.id,
+            status=appointment.status,
+            note="Rendez-vous annulé",
+        )
+    )
     db.commit()
     return appointment
+
+
+@router.get("/appointments/{appointment_id}/events", tags=["rendez-vous"])
+def appointment_events(
+    appointment_id: int,
+    db: Db,
+    user: Annotated[User, Depends(current_user)],
+):
+    appointment = db.get(Appointment, appointment_id)
+    if appointment is None:
+        raise HTTPException(status_code=404, detail="Rendez-vous introuvable")
+    allowed = (
+        user.role == Role.admin
+        or user.id == appointment.citizen_id
+        or (user.role == Role.technician and user.id == appointment.technician_id)
+    )
+    if not allowed:
+        raise HTTPException(status_code=404, detail="Rendez-vous introuvable")
+    return db.scalars(
+        select(AppointmentEvent)
+        .where(AppointmentEvent.appointment_id == appointment_id)
+        .order_by(AppointmentEvent.created_at)
+    ).all()
 
 
 @router.get("/voice-guides", tags=["guides vocaux"])
@@ -613,6 +718,23 @@ def create_voice_guide(
 ):
     guide = VoiceGuide(**data.model_dump())
     db.add(guide)
+    db.commit()
+    db.refresh(guide)
+    return guide
+
+
+@router.put("/voice-guides/{guide_id}", tags=["guides vocaux"])
+def update_voice_guide(
+    guide_id: int,
+    data: VoiceGuideInput,
+    db: Db,
+    _: Annotated[User, Depends(require_roles(Role.admin))],
+):
+    guide = db.get(VoiceGuide, guide_id)
+    if guide is None:
+        raise HTTPException(status_code=404, detail="Guide vocal introuvable")
+    for field, value in data.model_dump().items():
+        setattr(guide, field, value)
     db.commit()
     db.refresh(guide)
     return guide
