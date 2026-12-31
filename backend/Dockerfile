@@ -2,8 +2,8 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-RUN pip install --no-cache-dir uv && uv sync --locked --no-dev
 COPY app ./app
+RUN pip install --no-cache-dir uv==0.14.0 && uv sync --locked --no-dev
 COPY scripts ./scripts
 COPY migrations ./migrations
 COPY alembic.ini ./
