@@ -103,6 +103,25 @@ def test_duplicate_phone_is_rejected():
     assert response.status_code == 409
 
 
+def test_login_is_temporarily_limited_after_repeated_failures():
+    payload = citizen_payload()
+    with TestClient(app) as client:
+        client.post("/api/v1/auth/register", json=payload)
+        responses = [
+            client.post(
+                "/api/v1/auth/login",
+                json={"phone": payload["phone"], "password": "incorrect-password"},
+            )
+            for _ in range(5)
+        ]
+        limited = client.post(
+            "/api/v1/auth/login",
+            json={"phone": payload["phone"], "password": payload["password"]},
+        )
+    assert all(response.status_code == 401 for response in responses)
+    assert limited.status_code == 429
+
+
 def test_login_and_protected_profile():
     payload = citizen_payload()
     with TestClient(app) as client:
