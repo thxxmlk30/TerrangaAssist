@@ -1,14 +1,14 @@
+import sys
 from getpass import getpass
 from pathlib import Path
-import sys
 
 from pwdlib import PasswordHash
 from sqlalchemy import func, select
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.db import SessionLocal  # noqa: E402
-from app.models import Role, User  # noqa: E402
+from app.db import SessionLocal
+from app.models import Role, User
 
 
 def main() -> None:
@@ -18,11 +18,15 @@ def main() -> None:
     password = getpass("Mot de passe : ")
     confirmation = getpass("Confirmer le mot de passe : ")
     if password != confirmation or len(password) < 12:
-        raise SystemExit("Les mots de passe doivent correspondre et contenir au moins 12 caractères.")
+        raise SystemExit(
+            "Les mots de passe doivent correspondre et contenir au moins 12 caractères."
+        )
 
     with SessionLocal.begin() as db:
         count = db.scalar(
-            select(func.count()).select_from(User).where(User.role == Role.admin, User.is_active.is_(True))
+            select(func.count())
+            .select_from(User)
+            .where(User.role == Role.admin, User.is_active.is_(True))
         )
         if count:
             raise SystemExit("Un administrateur actif existe déjà; création initiale refusée.")
