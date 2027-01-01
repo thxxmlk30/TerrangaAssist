@@ -4,10 +4,10 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 import jwt
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response
 from fastapi.security import OAuth2PasswordBearer
 from pwdlib import PasswordHash
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -97,10 +97,21 @@ class VoiceGuideInput(BaseModel):
     audio_path: str = Field(min_length=1, max_length=500)
     is_active: bool = False
 
+    @field_validator("audio_path")
+    @classmethod
+    def validate_audio_reference(cls, value: str) -> str:
+        value = value.strip()
+        if value.startswith("https://"):
+            return value
+        if value.startswith("/") and not value.startswith("//") and ".." not in value.split("/"):
+            return value
+        raise ValueError("La référence audio doit être un chemin local ou une URL HTTPS")
+
 
 class StatusInput(BaseModel):
     status: RequestStatus
     note: str = Field(default="", max_length=2000)
+    is_public: bool = False
 
 
 class ActivationInput(BaseModel):
@@ -173,6 +184,14 @@ def set_refresh_cookie(response: Response, value: str, max_age: int) -> None:
         samesite=settings.cookie_samesite,
         path=f"{settings.api_v1_prefix}/auth",
     )
+
+
+def verify_cookie_origin(request: Request) -> None:
+    origin = request.headers.get("origin")
+    allowed = {item.rstrip("/") for item in settings.cors_origins}
+    same_origin = str(request.base_url).rstrip("/")
+    if origin is None or origin.rstrip("/") not in allowed | {same_origin}:
+        raise HTTPException(status_code=403, detail="Origine de requête non autorisée")
 
 
 @router.post(
@@ -254,10 +273,12 @@ def login(data: LoginInput, response: Response, db: Db):
 
 @router.post("/auth/refresh", tags=["authentification"])
 def refresh_session(
+    request: Request,
     response: Response,
     db: Db,
     raw: Annotated[str | None, Cookie(alias="teranga_refresh")] = None,
 ):
+    verify_cookie_origin(request)
     raw = raw or ""
     digest = hashlib.sha256(raw.encode()).hexdigest()
     session = db.scalar(
@@ -294,16 +315,16 @@ def refresh_session(
 
 @router.post("/auth/logout", status_code=204, tags=["authentification"])
 def logout(
+    request: Request,
     response: Response,
     db: Db,
-    user: Annotated[User, Depends(current_user)],
     raw: Annotated[str | None, Cookie(alias="teranga_refresh")] = None,
 ):
+    verify_cookie_origin(request)
     raw = raw or ""
     session = db.scalar(
         select(RefreshSession).where(
             RefreshSession.token_hash == hashlib.sha256(raw.encode()).hexdigest(),
-            RefreshSession.user_id == user.id,
         )
     )
     if session and session.revoked_at is None:
@@ -468,11 +489,10 @@ def list_requests(db: Db, user: Annotated[User, Depends(current_user)]):
 @router.get("/requests/{request_id}/events", tags=["assistance"])
 def request_events(request_id: int, db: Db, user: Annotated[User, Depends(current_user)]):
     authorized_request(db, request_id, user)
-    return db.scalars(
-        select(RequestEvent)
-        .where(RequestEvent.request_id == request_id)
-        .order_by(RequestEvent.created_at)
-    ).all()
+    query = select(RequestEvent).where(RequestEvent.request_id == request_id)
+    if user.role == Role.citizen:
+        query = query.where(RequestEvent.is_public.is_(True))
+    return db.scalars(query.order_by(RequestEvent.created_at)).all()
 
 
 @router.patch("/requests/{request_id}/status", tags=["assistance"])
@@ -496,7 +516,13 @@ def update_request_status(
         raise HTTPException(status_code=409, detail="Transition de statut invalide")
     item.status = data.status
     db.add(
-        RequestEvent(request_id=item.id, actor_id=user.id, status=data.status.value, note=data.note)
+        RequestEvent(
+            request_id=item.id,
+            actor_id=user.id,
+            status=data.status.value,
+            note=data.note,
+            is_public=data.is_public,
+        )
     )
     db.commit()
     return item
@@ -665,6 +691,8 @@ def confirm_appointment(appointment_id: int, db: Db, user: Annotated[User, Depen
         raise HTTPException(status_code=409, detail="Le rendez-vous n’est plus en attente")
     if appointment.technician_id is None:
         raise HTTPException(status_code=409, detail="Attribuez un technicien avant confirmation")
+    # Serialize confirmations per technician, including the empty-conflict case.
+    db.scalar(select(User.id).where(User.id == appointment.technician_id).with_for_update())
     if appointment.technician_id is not None:
         conflict = db.scalar(
             select(Appointment.id)

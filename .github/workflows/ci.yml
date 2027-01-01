@@ -35,13 +35,15 @@ jobs:
           enable-cache: true
       - run: uv sync --locked --extra dev
         working-directory: backend
-      - run: uv run ruff check app tests
+      - run: uv run ruff check .
         working-directory: backend
       - run: uv run ruff format --check app tests
         working-directory: backend
       - run: uv run alembic upgrade head
         working-directory: backend
-      - run: uv run pytest --cov=app --cov-report=term-missing
+      - run: uv run alembic check
+        working-directory: backend
+      - run: uv run pytest --cov=app --cov-report=term-missing --cov-report=xml
         working-directory: backend
       - run: uv run pip-audit
         working-directory: backend
